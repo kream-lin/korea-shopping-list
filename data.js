@@ -4,10 +4,10 @@
 const RATE = { krw: 40.36, date: "12/27" }; // 還沒填匯率時的預設：1 台幣換多少韓幣（市場匯率）
 const SHOPS = ["Olive Young", "SPAO", "樂天利", "藥局", "medicube 門市", "百貨・免稅店"];
 const PEOPLE = [
+  { id: "me", name: "我" },
   { id: "ting", name: "庭" },
   { id: "qiao", name: "喬" },
   { id: "mom", name: "媽媽" },
-  { id: "me", name: "我" },
 ];
 
 const ITEMS = [
