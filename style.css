@@ -47,8 +47,13 @@ main{flex:1}
 .filter{display:flex;justify-content:center;gap:10px;margin-top:20px}
 .filter button{min-height:44px;padding:6px 18px;border-radius:22px;background:var(--cream);border:2px solid var(--line);box-shadow:0 0 0 2px #fff;font-size:15px}
 .filter [aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
-.shops{flex-wrap:wrap;gap:10px 9px;margin-top:14px}
-.shops button{padding-inline:14px}.shops b{font-weight:900;color:var(--coral)}.shops [aria-pressed=true] b{color:#ffe3a1}
+.shops{position:relative;gap:9px;margin:10px calc(var(--pad)*-1) 0;padding:6px var(--pad);justify-content:flex-start;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none}
+.shops::-webkit-scrollbar{display:none}
+.shops button{flex:none;white-space:nowrap;padding-inline:14px;background:#e4f1f8;border-color:#8dc8e0;color:#2f658f;user-select:none;-webkit-user-select:none}
+.shops button:first-child{margin-left:auto}.shops button:last-child{margin-right:auto}
+.shops b{font-weight:900}
+.shops [aria-pressed=true]{background:#37729f;border-color:#37729f;color:#fff}.shops [aria-pressed=true] b{color:#ffe3a1}
+.shops.drag,.shops.drag button{cursor:grabbing}
 .twd{font-variant-numeric:tabular-nums}
 #total-twd{font-size:21px;font-weight:800;line-height:1.3}
 .rate{display:inline-flex;align-items:center;gap:7px;min-height:44px;margin-top:8px;padding:6px 18px;border-radius:22px;background:#e4f1f8;border:2px solid var(--blue);font-size:15px}

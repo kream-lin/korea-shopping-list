@@ -222,7 +222,7 @@
     const { open: o, edit, del, f } = b.dataset;
     // 「全部」會連店家一起清掉；再點一次已選的按鈕就取消。
     if (f) { if (f === "all") shop = ""; filter = f === filter ? "all" : f; render(); }
-    if (b.dataset.shop !== undefined) { const s = b.dataset.shop; shop = s === shop ? "" : s; render(); document.querySelector(`[data-shop="${s}"]`).focus(); }
+    if (b.dataset.shop !== undefined) { const s = b.dataset.shop; shop = s === shop ? "" : s; render(); showShop(s); }
     if (b.dataset.rate !== undefined) openRate();
     if (o) open(ITEMS.find((i) => i.id === o));
     if (edit) { const r = state.records.find((x) => x.id === edit); if (r) { open(itemOf(r), r); $("krw").focus(); } }
@@ -236,6 +236,27 @@
     if (item) { state = { ...state, pick: { ...state.pick, [item.id]: e.target.value } }; save(); render(); document.querySelector(`[name="${item.id}"]:checked`)?.focus(); }
   });
   $("toast").lastElementChild.addEventListener("click", () => { undo?.(); $("toast").hidden = true; });
+
+  // ---------- 店家那一列：手機用手指滑，電腦可以用滑鼠拖 ----------
+  const showShop = (s) => {
+    const row = $("shops"), b = row.querySelector(`[data-shop="${s}"]`);
+    b.focus({ preventScroll: true });
+    const calm = matchMedia("(prefers-reduced-motion:reduce)").matches;
+    row.scrollTo({ left: b.offsetLeft - (row.clientWidth - b.offsetWidth) / 2, behavior: calm ? "auto" : "smooth" });
+  };
+  let drag = null; // { x, left, moved }
+  $("shops").addEventListener("pointerdown", (e) => {
+    drag = e.pointerType === "mouse" && e.button === 0 ? { x: e.clientX, left: $("shops").scrollLeft, moved: false } : null;
+  });
+  addEventListener("pointermove", (e) => {
+    if (!drag || !(e.buttons & 1)) return;
+    const dx = e.clientX - drag.x;
+    if (Math.abs(dx) > 5) { drag.moved = true; $("shops").classList.add("drag"); }
+    if (drag.moved) $("shops").scrollLeft = drag.left - dx;
+  });
+  addEventListener("pointerup", () => $("shops").classList.remove("drag"));
+  // 拖完放開不算點選
+  $("shops").addEventListener("click", (e) => { if (drag?.moved) { e.stopPropagation(); drag = null; } }, true);
 
   // ---------- 匯率視窗 ----------
   const readRate = () => {

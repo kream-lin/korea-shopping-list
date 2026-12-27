@@ -1,7 +1,7 @@
 // 有網路時一律拿最新版，沒網路時用上次存下來的版本。版本號由 tools/stamp.py 產生。
-const VERSION = "748bb632b4";
+const VERSION = "d30553f67c";
 const CACHE = `kr-shopping-${VERSION}`;
-const FILES = ["./", "style.css?v=a3064fd6ea", "data.js?v=c8b95cad5f", "app.js?v=f22b05c0f1", "manifest.webmanifest", "icons/icon-192.png",
+const FILES = ["./", "style.css?v=e7268dd6b2", "data.js?v=c8b95cad5f", "app.js?v=e761fc9f84", "manifest.webmanifest", "icons/icon-192.png",
   "fonts/round-500.woff2?v=36f845db53", "fonts/round-800.woff2?v=a41834ad82", "fonts/round-900.woff2?v=1d4807759c",
   ...["anua", "skin1004-ampoule", "melamate", "exoproxyl", "skin1004-toner", "mediheal", "spao-yellow", "spao-purple", "spao-raglan", "lotteria", "sulwhasoo-first", "sulwhasoo-ginseng", "medicube", "booster-cleanser"].map((n) => `img/${n}.webp`),
   ...["bag", "chiikawa", "chiikawa-flag", "fan", "flower", "hachiware", "knot", "spoon", "star-blue", "star-pink", "star-purple", "star-yellow", "usagi"].map((n) => `deco/${n}.webp`)];
