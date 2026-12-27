@@ -33,34 +33,34 @@
 
   <div id="view-list">
     <section class="yard" aria-label="目前花費">
-      <svg class="bush" viewBox="0 0 150 116" aria-hidden="true">
-        <path d="M24 66h100l-8 44H32z" fill="#bda488" stroke="#93795f" stroke-width="3.500" stroke-linejoin="round"/>
-        <path d="M19 72c-13-4-15-19-5-26-5-14 8-25 20-21 5-14 24-17 33-7 10-10 29-7 34 6 13-4 26 7 22 20 13 6 13 23 1 28-7 9-18 5-21 1-6 8-18 8-23 1-6 8-18 8-23 0-7 7-17 6-21-1-5 6-13 4-17-1z" fill="#a9c49a" stroke="#86a478" stroke-width="3.500" stroke-linejoin="round"/>
-        <g id="fl" fill="#fff"><g transform="translate(42 45)"><ellipse rx="4" ry="9.500"/><ellipse rx="9.500" ry="4"/><circle r="3" fill="#f6c95c"/></g><g transform="translate(76 62)"><ellipse rx="4" ry="9.500"/><ellipse rx="9.500" ry="4"/><circle r="3" fill="#f6c95c"/></g><g transform="translate(102 40)"><ellipse rx="4" ry="9.500"/><ellipse rx="9.500" ry="4"/><circle r="3" fill="#f6c95c"/></g></g>
-      </svg>
+      <div class="arc" aria-hidden="true"><img src="deco/spoon.webp" alt=""><img src="deco/star-pink.webp" alt=""><img src="deco/bag.webp" alt=""><img src="deco/star-blue.webp" alt=""><img src="deco/knot.webp" alt=""></div>
       <div class="board">
         <h2>目前花費</h2>
         <p id="total">₩0</p>
+        <p id="total-twd" class="twd"></p>
         <p id="progress"></p>
+        <button type="button" class="rate" data-rate><span></span><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path d="M4 20l1-5L16 4l4 4L9 19z" fill="currentColor"/></svg></button>
       </div>
-      <div class="filter" role="group" aria-label="篩選商品">
+      <div class="filter" role="group" aria-label="購買狀態">
         <button type="button" data-f="all">全部</button>
         <button type="button" data-f="todo">還沒買</button>
         <button type="button" data-f="done">買到了</button>
       </div>
+      <div class="filter shops" id="shops" role="group" aria-label="店家"></div>
     </section>
     <div id="groups"></div>
   </div>
 
   <div id="view-records" class="page" hidden>
     <h2 class="big">韓幣記錄</h2>
+    <div class="deco" aria-hidden="true"><img src="deco/star-yellow.webp" alt=""><img src="deco/bag.webp" alt=""><img src="deco/star-blue.webp" alt=""></div>
     <div id="sums"></div>
+    <button type="button" class="rate" data-rate><span></span><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path d="M4 20l1-5L16 4l4 4L9 19z" fill="currentColor"/></svg></button>
     <div id="rec-list"></div>
   </div>
 </main>
 
 <footer>
-  <p>記錄只存在這台裝置裡。換手機或清除瀏覽資料之前，先下載一份備份。</p>
   <button type="button" id="copy">複製記錄文字</button>
   <button type="button" id="export">下載備份</button>
   <button type="button" id="restore">還原備份</button>
@@ -80,7 +80,7 @@
     <div id="d-past"></div>
     <h3 id="d-title"></h3>
     <label for="krw">付了多少韓幣（這次的總額）</label>
-    <div class="money"><span aria-hidden="true">₩</span><input id="krw" inputmode="numeric" autocomplete="off" placeholder="0" aria-describedby="err"></div>
+    <div class="money"><span aria-hidden="true">₩</span><input id="krw" inputmode="numeric" autocomplete="off" placeholder="0" aria-describedby="krw-twd err"><span id="krw-twd" class="twd"></span></div>
     <p id="err" class="err" role="alert"></p>
     <div class="two">
       <div>
@@ -98,6 +98,20 @@
       </div>
     </div>
     <button type="submit" class="go" id="save"></button>
+  </form>
+</dialog>
+
+<dialog id="rate-dlg" aria-labelledby="r-title">
+  <form id="rate-form" novalidate>
+    <h2 id="r-title">設定匯率</h2>
+    <label for="rate">1 台幣換多少韓幣</label>
+    <div class="money"><input id="rate" inputmode="decimal" autocomplete="off" aria-describedby="r-hint r-err"><span aria-hidden="true">韓幣</span></div>
+    <p id="r-hint">也可以直接填銀行牌告的數字，例如 0.0269。</p>
+    <p id="r-prev" class="prev"></p>
+    <p id="r-err" class="err" role="alert"></p>
+    <button type="submit" class="go">套用到所有商品</button>
+    <button type="button" class="plain" id="r-reset"></button>
+    <button type="button" class="plain" id="r-close">取消</button>
   </form>
 </dialog>
 

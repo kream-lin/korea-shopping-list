@@ -9,18 +9,22 @@
   // ---------- 資料 ----------
   const okRecord = (r) => r && typeof r.id === "string" && ITEMS.some((i) => i.id === r.item) &&
     Number.isSafeInteger(r.krw) && r.krw > 0 && Number.isSafeInteger(r.qty) && r.qty > 0 && !Number.isNaN(Date.parse(r.at));
+  const okRate = (n) => typeof n === "number" && n >= 10 && n <= 200; // 1 台幣換多少韓幣
   const clean = (d) => ({
     records: (Array.isArray(d?.records) ? d.records : []).filter(okRecord)
       .map((r) => ({ id: r.id, item: r.item, opt: r.opt ? String(r.opt) : undefined, krw: r.krw, qty: r.qty, store: String(r.store || "").slice(0, 40), at: r.at })),
     pick: d?.pick && typeof d.pick === "object" ? d.pick : {},
+    rate: okRate(d?.rate) ? d.rate : undefined,
   });
   const load = () => {
     try { return clean(JSON.parse(localStorage.getItem(KEY))); } catch { return clean(null); }
   };
-  const BALLOONS = `<svg class="balloons" viewBox="0 0 108 44" width="108" height="44" aria-hidden="true">${[["#8dc8e0", 18], ["#f7b1b9", 54], ["#f3d27a", 90]].map(([c, x]) => `<g transform="translate(${x} 17)"><g stroke="#fff" stroke-width="7" stroke-linejoin="round"><ellipse rx="11" ry="13" fill="#fff"/><path d="M0 14q-4 6 0 11" fill="none"/></g><g stroke="#8e6461" stroke-width="2"><path d="M0 14q-4 6 0 11" fill="none"/><ellipse rx="11" ry="13" fill="${c}"/><path d="M-3 16L0 12.500 3 16z" fill="${c}"/></g><path d="M-5-5q1-3 4-4" stroke="#fff" stroke-width="2.200" fill="none" stroke-linecap="round"/></g>`).join("")}</svg>`;
+  const DECO = { ting: ["star-pink", "fan", "star-purple"], qiao: ["star-yellow", "knot", "star-blue"], mom: ["star-purple", "flower", "star-yellow"] };
+  const deco = (who) => `<div class="deco" aria-hidden="true">${DECO[who].map((n) => `<img src="deco/${n}.webp" alt="">`).join("")}</div>`;
 
   let state = load();
   let filter = "all";
+  let shop = ""; // 空字串代表全部店家
   let editing = null; // 正在修改的記錄 id
   let current = null; // 對話框裡的商品
 
@@ -36,6 +40,11 @@
       return false;
     }
   };
+
+  // ---------- 匯率：全部商品共用一個 ----------
+  const rate = () => state.rate || RATE.krw;
+  const twd = (krw, r = rate()) => "NT$" + Math.round(krw / r).toLocaleString("en-US");
+  const withTwd = (text) => text.replace(/₩([\d,]+)/g, (m, n) => `${m}（${twd(Number(n.replace(/,/g, "")))}）`);
 
   const optOf = (item, id) => item.options?.find((o) => o.id === id) || item.options?.[0];
   // 有候選商品的項目，顯示目前選的那一款
@@ -54,7 +63,7 @@
   };
   const action = (item) => {
     const paid = sum(recsOf(item), (r) => r.krw);
-    return `${paid ? `<p class="price">${won(paid)}</p>` : ""}
+    return `${paid ? `<p class="price">${won(paid)}<span class="twd">${twd(paid)}</span></p>` : ""}
       <button type="button" class="${isDone(item) ? "sub" : "buy"}" data-open="${item.id}">${isDone(item) ? "看記錄" : paid ? "再記一筆" : "買到了"}</button>`;
   };
   const card = (item) => {
@@ -64,42 +73,51 @@
       return `<article class="pick">${badge(item)}
         <img class="main" src="${src(v.img)}" alt="" width="560" height="560">
         <div class="side">
-          <p class="lead">幫媽媽挑了三款，點圖選要買的那款</p>
+          <span class="tag">${esc(v.shop)}</span>
           <div class="opts" role="radiogroup" aria-label="${esc(item.name)}候選">${item.options.map((o) => `
             <label><input type="radio" name="${item.id}" value="${o.id}" ${o.id === now ? "checked" : ""}><img src="${src(o.img)}" alt="${esc(o.name)}" width="100" height="100"><span>${esc(o.tag)}</span></label>`).join("")}</div>
           <h3>${esc(v.name)}</h3><p class="sub-t">${esc(v.sub)}</p>
-          <p class="spec">${esc(v.spec)}｜${esc(v.price)}</p><p class="why">${esc(v.why)}</p>
+          <p class="spec">${esc(v.spec)}｜${esc(withTwd(v.price))}</p><p class="why">${esc(v.why)}</p>
           ${action(item)}</div></article>`;
     }
     return `<article class="card">${badge(item)}
       <button type="button" class="pic" data-open="${item.id}" aria-label="看 ${esc(item.name)} 大圖"><img src="${src(item.img)}" alt="" width="280" height="280"></button>
-      <div class="info"><h3>${esc(item.name)}</h3><p class="sub-t">${esc(item.sub)}</p><p class="spec">${esc(item.spec)}</p>${action(item)}</div></article>`;
+      <div class="info"><span class="tag">${esc(item.shop)}</span><h3>${esc(item.name)}</h3><p class="sub-t">${esc(item.sub)}</p><p class="spec">${esc(withTwd(item.spec))}</p>${action(item)}</div></article>`;
   };
   const recordRow = (r) => {
     const v = view(itemOf(r), r.opt);
     return `<li><button type="button" data-edit="${esc(r.id)}"><img src="${src(v.img)}" alt="" width="52" height="52">
       <span><span class="n">${esc(v.name)}</span><span class="sub-t">${[day(r.at), `${r.qty} 件`, r.store].filter(Boolean).map(esc).join("・")}</span></span>
-      <strong>${won(r.krw)}</strong></button></li>`;
+      <strong>${won(r.krw)}<span class="twd">${twd(r.krw)}</span></strong></button></li>`;
   };
 
   const render = () => {
     const done = ITEMS.filter(isDone).length;
-    $("total").textContent = won(sum(state.records, (r) => r.krw));
+    const spent = sum(state.records, (r) => r.krw);
+    $("total").textContent = won(spent);
+    $("total-twd").textContent = twd(spent);
+    document.querySelectorAll("[data-rate] span").forEach((e) => { e.textContent = `匯率 1 台幣 = ${rate()} 韓幣`; });
     $("progress").textContent = done === ITEMS.length ? `${ITEMS.length} 項全部買到了` : `${ITEMS.length} 項買到 ${done} 項`;
     $("count").textContent = state.records.length || "";
     document.querySelectorAll("[data-f]").forEach((b) => b.setAttribute("aria-pressed", b.dataset.f === filter));
 
+    const inFilter = (i) => filter === "all" || (filter === "done") === isDone(i);
+    $("shops").innerHTML = ["", ...SHOPS].map((s) => {
+      const n = ITEMS.filter((i) => inFilter(i) && (!s || view(i).shop === s)).length;
+      return `<button type="button" data-shop="${esc(s)}" aria-pressed="${s === shop}">${esc(s || "全部店家")} <b>${n}</b></button>`;
+    }).join("");
+
     $("groups").innerHTML = PEOPLE.map((p) => {
       const all = ITEMS.filter((i) => i.who === p.id);
-      const items = all.filter((i) => filter === "all" || (filter === "done") === isDone(i));
+      const items = all.filter((i) => inFilter(i) && (!shop || view(i).shop === shop));
       if (!items.length) return "";
-      return `<section class="band ${p.id}"><header><span class="bubble">買到 ${all.filter(isDone).length} / ${all.length}</span><h2 class="big">${esc(p.name)}</h2>${BALLOONS}</header>
+      return `<section class="band ${p.id}"><header><span class="bubble">買到 ${all.filter(isDone).length} / ${all.length}</span><h2 class="big">${esc(p.name)}</h2>${deco(p.id)}</header>
         <div class="cards">${items.map(card).join("")}</div></section>`;
-    }).join("") || `<div class="page"><p class="empty">${filter === "done" ? "還沒有買到的商品。買到時按「買到了」，記下韓幣金額。" : "全部買齊了！"}</p></div>`;
+    }).join("") || `<div class="page"><p class="empty">${filter === "done" ? "還沒有買到的商品。買到時按「買到了」，記下韓幣金額。" : filter === "todo" ? "這裡全部買齊了！" : "這家店目前沒有要買的商品。"}</p></div>`;
 
     $("sums").innerHTML = PEOPLE.map((p) => {
       const t = sum(state.records.filter((r) => itemOf(r).who === p.id), (r) => r.krw);
-      return `<div class="sum ${p.id}">${esc(p.name)}<strong>${won(t)}</strong></div>`;
+      return `<div class="sum ${p.id}">${esc(p.name)}<strong>${won(t)}</strong><span class="twd">${twd(t)}</span></div>`;
     }).join("");
     $("rec-list").innerHTML = state.records.length
       ? `<ul class="recs">${[...state.records].sort((a, b) => b.at.localeCompare(a.at)).map(recordRow).join("")}</ul>`
@@ -118,7 +136,10 @@
 
   // ---------- 記帳對話框 ----------
   const digits = (s) => s.replace(/[０-９]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 65248)).replace(/\D/g, "");
-  const setMoney = (n) => { $("krw").value = n ? Number(n).toLocaleString("en-US") : ""; };
+  const setMoney = (n) => {
+    $("krw").value = n ? Number(n).toLocaleString("en-US") : "";
+    $("krw-twd").textContent = n ? twd(Number(n)) : "";
+  };
 
   const fill = (rec) => {
     editing = rec?.id || null;
@@ -127,17 +148,17 @@
     $("d-img").alt = v.name;
     $("d-name").textContent = v.name;
     $("d-sub").textContent = v.sub;
-    $("d-spec").textContent = v.price ? `${v.spec}｜${v.price}` : v.spec;
+    $("d-spec").textContent = withTwd(v.price ? `${v.spec}｜${v.price}` : v.spec);
     $("d-tip").textContent = v.tip || "";
     $("d-title").textContent = rec ? "修改這筆記錄" : recsOf(current).length ? "再記一筆" : "記錄這次購買";
     $("save").textContent = rec ? "儲存修改" : "記下來";
     setMoney(rec?.krw);
     $("qty").value = rec?.qty || Math.max(1, (current.need || 1) - got(current));
-    $("store").value = rec?.store || "";
+    $("store").value = rec ? rec.store : v.shop;
     $("err").textContent = "";
-    $("stores").innerHTML = [...new Set(state.records.map((r) => r.store).filter(Boolean))].map((s) => `<option value="${esc(s)}">`).join("");
+    $("stores").innerHTML = [...new Set([...SHOPS, ...state.records.map((r) => r.store)].filter(Boolean))].map((s) => `<option value="${esc(s)}">`).join("");
     const past = recsOf(current);
-    $("d-past").innerHTML = past.length ? `<ul class="recs">${past.map((r) => `<li class="line"><span>${won(r.krw)}<span class="sub-t">・${r.qty} 件・${day(r.at)}${r.store ? "・" + esc(r.store) : ""}</span></span>
+    $("d-past").innerHTML = past.length ? `<ul class="recs">${past.map((r) => `<li class="line"><span>${won(r.krw)}<span class="sub-t">・${twd(r.krw)}・${r.qty} 件・${day(r.at)}${r.store ? "・" + esc(r.store) : ""}</span></span>
       <button type="button" data-edit="${esc(r.id)}">修改</button><button type="button" data-del="${esc(r.id)}">刪除</button></li>`).join("")}</ul>` : "";
   };
   const open = (item, rec) => {
@@ -162,7 +183,7 @@
     state = { ...state, ...next };
     save();
     render();
-    toast(text, () => { state = before; save(); render(); });
+    toast(text, () => { state = { ...state, records: before.records, pick: before.pick }; save(); render(); });
   };
 
   $("form").addEventListener("submit", (e) => {
@@ -198,10 +219,12 @@
   $("dlg").addEventListener("click", (e) => { if (e.target === $("dlg")) $("dlg").close(); });
 
   document.addEventListener("click", (e) => {
-    const b = e.target.closest("[data-open],[data-edit],[data-del],[data-f]");
+    const b = e.target.closest("[data-open],[data-edit],[data-del],[data-f],[data-shop],[data-rate]");
     if (!b) return;
     const { open: o, edit, del, f } = b.dataset;
     if (f) { filter = f; render(); }
+    if (b.dataset.shop !== undefined) { shop = b.dataset.shop; render(); document.querySelector(`[data-shop="${shop}"]`).focus(); }
+    if (b.dataset.rate !== undefined) openRate();
     if (o) open(ITEMS.find((i) => i.id === o));
     if (edit) { const r = state.records.find((x) => x.id === edit); if (r) { open(itemOf(r), r); $("krw").focus(); } }
     if (del) {
@@ -215,12 +238,50 @@
   });
   $("toast").lastElementChild.addEventListener("click", () => { undo?.(); $("toast").hidden = true; });
 
+  // ---------- 匯率視窗 ----------
+  const readRate = () => {
+    const n = Number($("rate").value.replace(/[０-９．]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 65248)).replace(/[^\d.]/g, ""));
+    const r = n > 0 && n < 1 ? Math.round(100 / n) / 100 : n; // 小於 1 就是銀行牌告（1 韓幣值多少台幣）
+    return okRate(r) ? r : null;
+  };
+  const previewRate = () => {
+    const r = readRate();
+    $("r-prev").textContent = r ? `₩10,000 = ${twd(10000, r)}` : "";
+    $("r-err").textContent = "";
+  };
+  const openRate = () => {
+    $("rate").value = rate();
+    $("r-reset").textContent = `改回 ${RATE.date} 市場匯率 ${RATE.krw}`;
+    $("r-reset").hidden = rate() === RATE.krw;
+    previewRate();
+    $("rate-dlg").showModal();
+    $("rate").select();
+  };
+  const setRate = (r) => {
+    state = { ...state, rate: r };
+    save();
+    render();
+    $("rate-dlg").close();
+    toast(`已用 1 台幣 = ${rate()} 韓幣換算`);
+  };
+  $("rate").addEventListener("input", previewRate);
+  $("rate-form").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const r = readRate();
+    if (r) setRate(r);
+    else { $("r-err").textContent = "請填 10 到 200 之間的數字，或銀行牌告的小數。"; $("rate").focus(); }
+  });
+  $("r-reset").addEventListener("click", () => setRate(undefined));
+  $("r-close").addEventListener("click", () => $("rate-dlg").close());
+  $("rate-dlg").addEventListener("click", (e) => { if (e.target === $("rate-dlg")) $("rate-dlg").close(); });
+
   // ---------- 備份 ----------
+  const both = (n) => `${won(n)}（${twd(n)}）`;
   const asText = () => PEOPLE.map((p) => {
     const rs = state.records.filter((r) => itemOf(r).who === p.id);
     if (!rs.length) return "";
-    return [`【${p.name}】${won(sum(rs, (r) => r.krw))}`, ...rs.map((r) => `${view(itemOf(r), r.opt).name} ×${r.qty} ${won(r.krw)}`)].join("\n");
-  }).filter(Boolean).concat(`合計 ${won(sum(state.records, (r) => r.krw))}`).join("\n\n");
+    return [`【${p.name}】${both(sum(rs, (r) => r.krw))}`, ...rs.map((r) => `${view(itemOf(r), r.opt).name} ×${r.qty} ${both(r.krw)}`)].join("\n");
+  }).filter(Boolean).concat(`合計 ${both(sum(state.records, (r) => r.krw))}\n匯率 1 台幣 = ${rate()} 韓幣`).join("\n\n");
 
   $("copy").addEventListener("click", async () => {
     if (!state.records.length) return toast("還沒有記錄可以複製");
@@ -245,6 +306,7 @@
       if (!d.records.length) throw 0;
       // 合併：同一筆以備份為準，現有的其他記錄保留
       const ids = new Set(d.records.map((r) => r.id));
+      if (d.rate) state = { ...state, rate: d.rate };
       change({ records: [...state.records.filter((r) => !ids.has(r.id)), ...d.records], pick: { ...state.pick, ...d.pick } }, `已還原 ${d.records.length} 筆記錄`);
     } catch { toast("這個檔案不是這個網站的備份"); }
   });
