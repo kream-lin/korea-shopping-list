@@ -49,8 +49,6 @@
   const optOf = (item, id) => item.options?.find((o) => o.id === id) || item.options?.[0];
   // 有候選商品的項目，顯示目前選的那一款
   const view = (item, optId = state.pick[item.id]) => (item.options ? { ...item, ...optOf(item, optId), id: item.id } : item);
-  // 有候選商品的項目，任何一款有賣的店都算，換款式時才不會從分類裡消失
-  const soldAt = (item, s) => (item.options || [item]).some((o) => o.shop === s);
   const recsOf = (item) => state.records.filter((r) => r.item === item.id);
   const got = (item) => sum(recsOf(item), (r) => r.qty);
   const isDone = (item) => got(item) >= (item.need || 1);
@@ -103,13 +101,13 @@
 
     const inFilter = (i) => filter === "all" || (filter === "done") === isDone(i);
     $("shops").innerHTML = SHOPS.map((s) => {
-      const n = ITEMS.filter((i) => inFilter(i) && soldAt(i, s)).length;
+      const n = ITEMS.filter((i) => inFilter(i) && view(i).shop === s).length;
       return `<button type="button" data-shop="${esc(s)}" aria-pressed="${s === shop}">${esc(s)} <b>${n}</b></button>`;
     }).join("");
 
     $("groups").innerHTML = PEOPLE.map((p) => {
       const all = ITEMS.filter((i) => i.who === p.id);
-      const items = all.filter((i) => inFilter(i) && (!shop || soldAt(i, shop)));
+      const items = all.filter((i) => inFilter(i) && (!shop || view(i).shop === shop));
       if (!items.length) return "";
       return `<section class="band ${p.id}"><header><span class="bubble">買到 ${all.filter(isDone).length} / ${all.length}</span><h2 class="big">${esc(p.name)}</h2>${deco(p.id)}</header>
         <div class="cards">${items.map(card).join("")}</div></section>`;
