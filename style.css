@@ -1,6 +1,6 @@
-@font-face{font-family:Round;font-weight:500;font-display:swap;src:url(fonts/round-500.woff2) format("woff2")}
-@font-face{font-family:Round;font-weight:800;font-display:swap;src:url(fonts/round-800.woff2) format("woff2")}
-@font-face{font-family:Round;font-weight:900;font-display:swap;src:url(fonts/round-900.woff2) format("woff2")}
+@font-face{font-family:Round;font-weight:500;font-display:swap;src:url(fonts/round-500.woff2?v=36f845db53) format("woff2")}
+@font-face{font-family:Round;font-weight:800;font-display:swap;src:url(fonts/round-800.woff2?v=a41834ad82) format("woff2")}
+@font-face{font-family:Round;font-weight:900;font-display:swap;src:url(fonts/round-900.woff2?v=1d4807759c) format("woff2")}
 @font-face{font-family:Won;src:local("Helvetica Neue Bold"),local("HelveticaNeue-Bold"),local("Roboto Bold"),local("Arial Bold");unicode-range:U+20A9}
 :root{--ink:#805551;--cream:#fff8ed;--sand:#fbf1e4;--line:#ebd5b4;--blue:#8dc8e0;--coral:#d64f59;--orange:#ff9536;--pad:max(16px,env(safe-area-inset-left))}
 *{box-sizing:border-box;min-width:0}

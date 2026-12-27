@@ -16,3 +16,7 @@ for w in (500, 800, 900):
     data = get(urls[0])
     (ROOT / f"fonts/round-{w}.woff2").write_bytes(data)
     print(w, len(chars), "字", len(data) // 1024, "KB")
+
+import stamp  # 字型換了，版本號也要跟著換
+
+stamp.main()
