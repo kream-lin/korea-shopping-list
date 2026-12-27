@@ -41,7 +41,7 @@ main{flex:1}
 .arc img:nth-child(1){width:76px;margin-top:10px}.arc img:nth-child(3){width:70px;margin-top:-20px}.arc img:nth-child(5){width:70px;margin-top:4px}
 .trio{position:relative;display:flex;justify-content:center;align-items:flex-end;gap:clamp(2px,1.5vw,16px);margin:64px auto 30px;max-width:560px}
 .trio img{width:auto;height:clamp(104px,31vw,150px)}
-.board{position:relative;max-width:560px;margin:auto;background:#fffefd;border:4px solid var(--ink);box-shadow:0 0 0 3px #fff;border-radius:4px;padding:30px 16px 14px;text-align:center}
+.board{position:relative;max-width:560px;margin:auto;background:#fffefd;border:4px solid var(--ink);box-shadow:0 0 0 3px #fff;border-radius:4px;padding:32px 16px 20px;text-align:center}
 .board h2{position:absolute;top:-22px;left:50%;translate:-50% 0;background:var(--ink);color:#fff;border-radius:20px;padding:5px 26px;font-size:16px;box-shadow:0 0 0 3px #fff;white-space:nowrap}
 #total{font-size:clamp(36px,11vw,54px);font-weight:900;line-height:1.1;color:var(--coral);font-variant-numeric:tabular-nums}
 .filter{display:flex;justify-content:center;gap:10px;margin-top:20px}
@@ -50,7 +50,7 @@ main{flex:1}
 .shops{flex-wrap:wrap;gap:10px 9px;margin-top:14px}
 .shops button{padding-inline:14px}.shops b{font-weight:900;color:var(--coral)}.shops [aria-pressed=true] b{color:#ffe3a1}
 .twd{font-variant-numeric:tabular-nums}
-#total-twd{font-size:21px;font-weight:800;line-height:1.3;margin-bottom:4px}
+#total-twd{font-size:21px;font-weight:800;line-height:1.3}
 .rate{display:inline-flex;align-items:center;gap:7px;min-height:44px;margin-top:8px;padding:6px 18px;border-radius:22px;background:#e4f1f8;border:2px solid var(--blue);font-size:15px}
 .tag{align-self:flex-start;background:var(--cream);border:2px solid var(--line);border-radius:20px;padding:0 10px;font-size:13px;line-height:22px;font-weight:800}
 

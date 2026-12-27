@@ -24,7 +24,7 @@
 
   let state = load();
   let filter = "all";
-  let shop = ""; // 空字串代表全部店家
+  let shop = ""; // 空字串代表不分店家
   let editing = null; // 正在修改的記錄 id
   let current = null; // 對話框裡的商品
 
@@ -92,19 +92,17 @@
   };
 
   const render = () => {
-    const done = ITEMS.filter(isDone).length;
     const spent = sum(state.records, (r) => r.krw);
     $("total").textContent = won(spent);
     $("total-twd").textContent = twd(spent);
     document.querySelectorAll("[data-rate] span").forEach((e) => { e.textContent = `匯率 1 台幣 = ${rate()} 韓幣`; });
-    $("progress").textContent = done === ITEMS.length ? `${ITEMS.length} 項全部買到了` : `${ITEMS.length} 項買到 ${done} 項`;
     $("count").textContent = state.records.length || "";
-    document.querySelectorAll("[data-f]").forEach((b) => b.setAttribute("aria-pressed", b.dataset.f === filter));
+    document.querySelectorAll("[data-f]").forEach((b) => b.setAttribute("aria-pressed", b.dataset.f === filter && !(filter === "all" && shop)));
 
     const inFilter = (i) => filter === "all" || (filter === "done") === isDone(i);
-    $("shops").innerHTML = ["", ...SHOPS].map((s) => {
-      const n = ITEMS.filter((i) => inFilter(i) && (!s || view(i).shop === s)).length;
-      return `<button type="button" data-shop="${esc(s)}" aria-pressed="${s === shop}">${esc(s || "全部店家")} <b>${n}</b></button>`;
+    $("shops").innerHTML = SHOPS.map((s) => {
+      const n = ITEMS.filter((i) => inFilter(i) && view(i).shop === s).length;
+      return `<button type="button" data-shop="${esc(s)}" aria-pressed="${s === shop}">${esc(s)} <b>${n}</b></button>`;
     }).join("");
 
     $("groups").innerHTML = PEOPLE.map((p) => {
@@ -222,8 +220,9 @@
     const b = e.target.closest("[data-open],[data-edit],[data-del],[data-f],[data-shop],[data-rate]");
     if (!b) return;
     const { open: o, edit, del, f } = b.dataset;
-    if (f) { filter = f; render(); }
-    if (b.dataset.shop !== undefined) { shop = b.dataset.shop; render(); document.querySelector(`[data-shop="${shop}"]`).focus(); }
+    // 「全部」會連店家一起清掉；再點一次已選的按鈕就取消。
+    if (f) { if (f === "all") shop = ""; filter = f === filter ? "all" : f; render(); }
+    if (b.dataset.shop !== undefined) { const s = b.dataset.shop; shop = s === shop ? "" : s; render(); document.querySelector(`[data-shop="${s}"]`).focus(); }
     if (b.dataset.rate !== undefined) openRate();
     if (o) open(ITEMS.find((i) => i.id === o));
     if (edit) { const r = state.records.find((x) => x.id === edit); if (r) { open(itemOf(r), r); $("krw").focus(); } }
