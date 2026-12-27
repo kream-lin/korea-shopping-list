@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>韓國代購清單</title>
+<meta name="description" content="韓國代購商品清單，買到時記錄韓幣金額。">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#e4f1f8">
+<meta name="color-scheme" content="light">
+<meta name="apple-mobile-web-app-title" content="韓國代購">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="preload" href="fonts/round-800.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="bar">
+  <a class="round" href="#list" aria-label="清單">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M4 6h.01M4 12h.01M4 18h.01" stroke-width="3.6"/></g></svg>
+  </a>
+  <h1 aria-label="韓國代購清單"><span>韓</span><span>國</span><span>代</span><span>購</span><span>清</span><span>單</span></h1>
+  <a class="round" href="#records" aria-label="韓幣記錄">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3l2.3 1.6L9.700 3 12 4.600 14.300 3l2.400 1.600L19 3v18l-2.300-1.600L14.300 21 12 19.400 9.700 21l-2.400-1.600L5 21z" fill="currentColor"/><path d="M8.500 9.500h7M8.500 14h7" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg>
+    <span id="count"></span>
+  </a>
+</header>
+
+<main>
+  <p id="warn" class="warn" role="alert" hidden></p>
+
+  <div id="view-list">
+    <section class="yard" aria-label="目前花費">
+      <svg class="bush" viewBox="0 0 150 116" aria-hidden="true">
+        <path d="M24 66h100l-8 44H32z" fill="#bda488" stroke="#93795f" stroke-width="3.500" stroke-linejoin="round"/>
+        <path d="M19 72c-13-4-15-19-5-26-5-14 8-25 20-21 5-14 24-17 33-7 10-10 29-7 34 6 13-4 26 7 22 20 13 6 13 23 1 28-7 9-18 5-21 1-6 8-18 8-23 1-6 8-18 8-23 0-7 7-17 6-21-1-5 6-13 4-17-1z" fill="#a9c49a" stroke="#86a478" stroke-width="3.500" stroke-linejoin="round"/>
+        <g id="fl" fill="#fff"><g transform="translate(42 45)"><ellipse rx="4" ry="9.500"/><ellipse rx="9.500" ry="4"/><circle r="3" fill="#f6c95c"/></g><g transform="translate(76 62)"><ellipse rx="4" ry="9.500"/><ellipse rx="9.500" ry="4"/><circle r="3" fill="#f6c95c"/></g><g transform="translate(102 40)"><ellipse rx="4" ry="9.500"/><ellipse rx="9.500" ry="4"/><circle r="3" fill="#f6c95c"/></g></g>
+      </svg>
+      <div class="board">
+        <h2>目前花費</h2>
+        <p id="total">₩0</p>
+        <p id="progress"></p>
+      </div>
+      <div class="filter" role="group" aria-label="篩選商品">
+        <button type="button" data-f="all">全部</button>
+        <button type="button" data-f="todo">還沒買</button>
+        <button type="button" data-f="done">買到了</button>
+      </div>
+    </section>
+    <div id="groups"></div>
+  </div>
+
+  <div id="view-records" class="page" hidden>
+    <h2 class="big">韓幣記錄</h2>
+    <div id="sums"></div>
+    <div id="rec-list"></div>
+  </div>
+</main>
+
+<footer>
+  <p>記錄只存在這台裝置裡。換手機或清除瀏覽資料之前，先下載一份備份。</p>
+  <button type="button" id="copy">複製記錄文字</button>
+  <button type="button" id="export">下載備份</button>
+  <button type="button" id="restore">還原備份</button>
+  <input type="file" id="import" accept="application/json,.json" hidden>
+</footer>
+
+<dialog id="dlg" aria-labelledby="d-name">
+  <form id="form" novalidate>
+    <button type="button" class="x" id="close" aria-label="關閉">
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>
+    </button>
+    <img id="d-img" alt="">
+    <h2 id="d-name"></h2>
+    <p id="d-sub" class="sub-t"></p>
+    <p id="d-spec"></p>
+    <p id="d-tip" class="tip"></p>
+    <div id="d-past"></div>
+    <h3 id="d-title"></h3>
+    <label for="krw">付了多少韓幣（這次的總額）</label>
+    <div class="money"><span aria-hidden="true">₩</span><input id="krw" inputmode="numeric" autocomplete="off" placeholder="0" aria-describedby="err"></div>
+    <p id="err" class="err" role="alert"></p>
+    <div class="two">
+      <div>
+        <label for="qty">數量</label>
+        <div class="step">
+          <button type="button" id="minus" aria-label="減少一件">−</button>
+          <input id="qty" inputmode="numeric" autocomplete="off">
+          <button type="button" id="plus" aria-label="增加一件">＋</button>
+        </div>
+      </div>
+      <div>
+        <label for="store">在哪裡買的（可不填）</label>
+        <input id="store" list="stores" autocomplete="off" maxlength="40" placeholder="Olive Young 明洞">
+        <datalist id="stores"></datalist>
+      </div>
+    </div>
+    <button type="submit" class="go" id="save"></button>
+  </form>
+</dialog>
+
+<div id="toast" role="status" hidden><span></span><button type="button">復原</button></div>
+
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
