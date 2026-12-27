@@ -19,7 +19,7 @@
   const load = () => {
     try { return clean(JSON.parse(localStorage.getItem(KEY))); } catch { return clean(null); }
   };
-  const DECO = { ting: ["star-pink", "fan", "star-purple"], qiao: ["star-yellow", "knot", "star-blue"], mom: ["star-purple", "flower", "star-yellow"] };
+  const DECO = { ting: ["star-pink", "fan", "star-purple"], qiao: ["star-yellow", "knot", "star-blue"], mom: ["star-purple", "flower", "star-yellow"], me: ["star-blue", "bag", "star-pink"] };
   const deco = (who) => `<div class="deco" aria-hidden="true">${DECO[who].map((n) => `<img src="deco/${n}.webp" alt="">`).join("")}</div>`;
 
   let state = load();

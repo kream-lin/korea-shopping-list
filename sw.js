@@ -2,8 +2,8 @@
 const CACHE = "kr-shopping";
 const FILES = ["./", "style.css", "data.js", "app.js", "manifest.webmanifest", "icons/icon-192.png",
   "fonts/round-500.woff2", "fonts/round-800.woff2", "fonts/round-900.woff2",
-  ...["anua", "skin1004-ampoule", "melamate", "exoproxyl", "skin1004-toner", "mediheal", "spao-yellow", "spao-purple", "spao-raglan", "lotteria", "sulwhasoo-first", "sulwhasoo-ginseng", "medicube"].map((n) => `img/${n}.webp`),
-  ...["bag", "fan", "flower", "knot", "spoon", "star-blue", "star-pink", "star-purple", "star-yellow"].map((n) => `deco/${n}.webp`)];
+  ...["anua", "skin1004-ampoule", "melamate", "exoproxyl", "skin1004-toner", "mediheal", "spao-yellow", "spao-purple", "spao-raglan", "lotteria", "sulwhasoo-first", "sulwhasoo-ginseng", "medicube", "booster-cleanser"].map((n) => `img/${n}.webp`),
+  ...["bag", "chiikawa", "chiikawa-flag", "fan", "flower", "hachiware", "knot", "spoon", "star-blue", "star-pink", "star-purple", "star-yellow", "usagi"].map((n) => `deco/${n}.webp`)];
 self.addEventListener("install", (e) => { self.skipWaiting(); e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES))); });
 self.addEventListener("activate", (e) => e.waitUntil(self.clients.claim()));
 self.addEventListener("fetch", (e) => {

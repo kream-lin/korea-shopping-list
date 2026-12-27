@@ -2,11 +2,12 @@
 // need 是要買幾件；null 代表不限數量。id 是記帳用的編號，用過就不要改。
 // shop 是去哪裡買，要跟 SHOPS 裡的名稱一樣。說明文字裡的 ₩ 金額會自動換算台幣。
 const RATE = { krw: 40.36, date: "12/27" }; // 還沒填匯率時的預設：1 台幣換多少韓幣（市場匯率）
-const SHOPS = ["Olive Young", "SPAO", "樂天利", "藥局", "百貨・免稅店"];
+const SHOPS = ["Olive Young", "SPAO", "樂天利", "藥局", "medicube 門市", "百貨・免稅店"];
 const PEOPLE = [
   { id: "ting", name: "庭" },
   { id: "qiao", name: "喬" },
   { id: "mom", name: "媽媽" },
+  { id: "me", name: "我" },
 ];
 
 const ITEMS = [
@@ -29,4 +30,6 @@ const ITEMS = [
       { id: "medicube", shop: "Olive Young", img: "medicube", tag: "預算友善", name: "medicube PDRN 粉紅胜肽精華", sub: "메디큐브 PDRN 핑크 펩타이드 세럼", spec: "30 ml", price: "約 ₩24,000 起，依組合而定", why: "Olive Young 就買得到。成分含鮭魚 PDRN，對魚類過敏或吃素要避開。" },
     ],
   },
+
+  { id: "booster-cleanser", shop: "medicube 門市", who: "me", img: "booster-cleanser", need: 1, name: "medicube AGE-R Booster Cleanser 潔面美容儀", sub: "메디큐브 부스터 진동 클렌저", spec: "粉色｜主機 ₩129,000＋潔面刷頭 ₩49,000", tip: "主機（부스터 프로 미니 플러스）和刷頭（진동클렌저 헤드）可能分開賣，兩個都要拿。台灣官網特價 NT$4,799，買之前比一下。" },
 ];
